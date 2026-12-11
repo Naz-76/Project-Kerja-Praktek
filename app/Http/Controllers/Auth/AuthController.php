@@ -56,8 +56,9 @@ class AuthController extends Controller
 
         // Fallback demo jika belum setup kredensial Google OAuth di .env
         $user = User::firstOrCreate(
-            ['email' => 'google_user@gmail.com'],
+            ['email_hash' => User::hashEmail('google_user@gmail.com')],
             [
+                'email' => 'google_user@gmail.com',
                 'name' => 'Pengguna Google (Demo)',
                 'google_id' => '1098237498127391',
                 'phone' => null,
@@ -79,9 +80,9 @@ class AuthController extends Controller
         try {
             $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
 
-            // Cari user berdasarkan google_id atau email
+            // Cari user berdasarkan google_id atau email (via blind index email_hash)
             $user = User::where('google_id', $googleUser->getId())
-                ->orWhere('email', $googleUser->getEmail())
+                ->orWhereEmail($googleUser->getEmail())
                 ->first();
 
             if ($user) {

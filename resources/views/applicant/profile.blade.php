@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
     <div>
         <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Profil Pengguna</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data profil, kontak, dan pengaturan kata sandi akun Anda.</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data profil dan kontak akun Anda.</p>
     </div>
 
     <!-- READ-ONLY PROFILE VIEW (Profile Pengguna.png) -->
@@ -88,7 +88,7 @@
         <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
             <div>
                 <h2 class="font-heading font-extrabold text-xl text-slate-900">Perbarui Profil Akun</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Ubah data identitas, foto avatar, dan kata sandi akun Anda.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Ubah data identitas dan foto avatar akun Anda.</p>
             </div>
             <button type="button" onclick="toggleEditProfile(false)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
                 <i class="fa-solid fa-xmark"></i>
@@ -143,27 +143,6 @@
                 <input type="tel" inputmode="numeric" minlength="10" maxlength="15" pattern="[0-9]{10,15}" name="phone" value="{{ old('phone', $user->phone) }}" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] transition-all" placeholder="08xxxxxxxxxx (10-15 digit)">
                 <p class="text-[11px] text-slate-400 mt-1">Minimal 10 digit angka (contoh: 081234567890)</p>
                 @error('phone') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <!-- Password Change Accordion Section -->
-            <div class="pt-4 border-t border-slate-100 space-y-4">
-                <span class="font-bold text-xs text-slate-800 uppercase tracking-wider block font-heading">Ubah Kata Sandi (Kosongkan jika tidak ingin mengubah)</span>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5 font-heading">Kata Sandi Saat Ini</label>
-                    <input type="password" name="current_password" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] transition-all">
-                    @error('current_password') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5 font-heading">Kata Sandi Baru</label>
-                        <input type="password" name="password" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] transition-all">
-                        @error('password') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5 font-heading">Konfirmasi Kata Sandi Baru</label>
-                        <input type="password" name="password_confirmation" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] transition-all">
-                    </div>
-                </div>
             </div>
 
             <!-- Action Buttons: Urungkan & Simpan -->
