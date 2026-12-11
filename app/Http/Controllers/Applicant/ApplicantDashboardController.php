@@ -58,8 +58,6 @@ class ApplicantDashboardController extends Controller
             'name' => 'required|string|max:255',
             'phone' => 'required|string|regex:/^[0-9]+$/|min:10|max:16',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'current_password' => 'nullable|required_with:password',
-            'password' => 'nullable|string|min:8|confirmed',
         ], [
             'phone.regex' => 'Nomor WhatsApp hanya boleh berisi angka (0-9).',
         ]);
@@ -74,13 +72,6 @@ class ApplicantDashboardController extends Controller
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar);
             }
             $user->avatar = $request->file('avatar')->store('avatars', 'public');
-        }
-
-        if ($request->filled('password')) {
-            if (!\Illuminate\Support\Facades\Hash::check($request->current_password, $user->password)) {
-                return back()->withErrors(['current_password' => 'Kata sandi saat ini tidak cocok.']);
-            }
-            $user->password = \Illuminate\Support\Facades\Hash::make($request->password);
         }
 
         $user->name = $validated['name'];
