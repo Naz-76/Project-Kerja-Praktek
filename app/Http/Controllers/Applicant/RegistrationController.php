@@ -57,15 +57,32 @@ class RegistrationController extends Controller
             
             'doc_surat_pengantar' => 'required|file|mimes:pdf|max:5120',
         ], [
+            'applicant_status.required' => 'Status pendidikan (Siswa atau Mahasiswa) wajib dipilih.',
+            'program_type.required' => 'Jenis program (PKL, KP, atau Magang) wajib dipilih.',
+            'participants.required' => 'Minimal satu data peserta wajib diisi.',
+            'participants.*.full_name.required' => 'Nama lengkap peserta wajib diisi.',
+            'participants.*.nis_nim.required' => 'NIS / NIM peserta wajib diisi.',
             'participants.*.nis_nim.min' => 'NIS / NIM harus minimal 5 digit/karakter.',
+            'participants.*.nis_nim.regex' => 'Format NIS / NIM tidak valid.',
+            'leader_phone.required' => 'Nomor WhatsApp Ketua wajib diisi.',
             'leader_phone.regex' => 'Nomor WhatsApp Ketua hanya boleh berisi angka (0-9).',
             'leader_phone.min' => 'Nomor WhatsApp Ketua minimal harus 10 digit angka.',
             'leader_phone.max' => 'Nomor WhatsApp Ketua maksimal 15 digit angka.',
+            'teacher_name.required_if' => 'Nama lengkap guru pembimbing wajib diisi untuk pendaftar Siswa.',
+            'teacher_phone.required_if' => 'Nomor WhatsApp guru pembimbing wajib diisi untuk pendaftar Siswa.',
             'teacher_phone.regex' => 'Nomor WhatsApp Guru Pembimbing hanya boleh berisi angka (0-9).',
             'teacher_phone.min' => 'Nomor WhatsApp Guru Pembimbing minimal harus 10 digit angka.',
             'teacher_phone.max' => 'Nomor WhatsApp Guru Pembimbing maksimal 15 digit angka.',
+            'institution_name.required' => 'Asal sekolah atau kampus wajib diisi.',
+            'major.required' => 'Jurusan atau program studi wajib diisi.',
+            'start_date.required' => 'Tanggal mulai pelaksanaan wajib diisi.',
             'start_date.after_or_equal' => 'Tanggal mulai pelaksanaan tidak boleh tanggal yang sudah lewat.',
+            'end_date.required' => 'Tanggal selesai pelaksanaan wajib diisi.',
             'end_date.after' => 'Tanggal selesai pelaksanaan harus setelah tanggal mulai pelaksanaan.',
+            'doc_surat_pengantar.required' => 'Surat pengantar resmi wajib diunggah.',
+            'doc_surat_pengantar.file' => 'Berkas surat pengantar tidak valid.',
+            'doc_surat_pengantar.mimes' => 'Surat pengantar harus berformat PDF.',
+            'doc_surat_pengantar.max' => 'Ukuran berkas surat pengantar maksimal 5 MB.',
         ]);
 
         $user = Auth::user();

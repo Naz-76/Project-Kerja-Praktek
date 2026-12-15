@@ -74,7 +74,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="programTypeContainer">
                                 <label class="p-3.5 bg-white border-2 border-slate-200 rounded-2xl cursor-pointer hover:border-[#2F90E1] transition-all program-siswa hidden has-[:checked]:border-[#014495] has-[:checked]:bg-blue-50/40">
                                     <div class="flex items-center gap-2.5">
-                                        <input type="radio" name="program_type" value="PKL" {{ old('program_type') === 'PKL' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]">
+                                        <input type="radio" name="program_type" value="PKL" {{ old('program_type') === 'PKL' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]" onchange="clearProgramTypeError()">
                                         <div>
                                             <span class="font-bold text-xs text-slate-900 block font-heading">PKL</span>
                                             <span class="text-[10px] text-slate-500">Praktik Kerja Lapangan</span>
@@ -83,7 +83,7 @@
                                 </label>
                                 <label class="p-3.5 bg-white border-2 border-slate-200 rounded-2xl cursor-pointer hover:border-[#2F90E1] transition-all program-mahasiswa hidden has-[:checked]:border-[#014495] has-[:checked]:bg-blue-50/40">
                                     <div class="flex items-center gap-2.5">
-                                        <input type="radio" name="program_type" value="KP" {{ old('program_type') === 'KP' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]">
+                                        <input type="radio" name="program_type" value="KP" {{ old('program_type') === 'KP' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]" onchange="clearProgramTypeError()">
                                         <div>
                                             <span class="font-bold text-xs text-slate-900 block font-heading">KP</span>
                                             <span class="text-[10px] text-slate-500">Kerja Praktik</span>
@@ -92,7 +92,7 @@
                                 </label>
                                 <label class="p-3.5 bg-white border-2 border-slate-200 rounded-2xl cursor-pointer hover:border-[#2F90E1] transition-all program-mahasiswa hidden has-[:checked]:border-[#014495] has-[:checked]:bg-blue-50/40">
                                     <div class="flex items-center gap-2.5">
-                                        <input type="radio" name="program_type" value="Magang" {{ old('program_type') === 'Magang' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]">
+                                        <input type="radio" name="program_type" value="Magang" {{ old('program_type') === 'Magang' ? 'checked' : '' }} class="text-[#014495] focus:ring-[#014495]" onchange="clearProgramTypeError()">
                                         <div>
                                             <span class="font-bold text-xs text-slate-900 block font-heading">Magang</span>
                                             <span class="text-[10px] text-slate-500">Magang</span>
@@ -100,6 +100,7 @@
                                     </div>
                                 </label>
                             </div>
+                            <p id="programTypeError" class="hidden text-xs font-semibold text-rose-600 mt-2"><i class="fa-solid fa-circle-exclamation mr-1"></i>Silakan pilih jenis program terlebih dahulu.</p>
                         </div>
                     </div>
                 </section>
@@ -279,8 +280,8 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 font-heading">
                             File Surat Pengantar Sekolah / Kampus (PDF) <span class="text-rose-500">*</span>
                         </label>
-                        <div class="border-2 border-dashed border-slate-300 hover:border-[#2F90E1] rounded-3xl p-8 text-center bg-slate-50/50 transition-all cursor-pointer relative" onclick="document.getElementById('doc_surat_pengantar').click()">
-                            <input type="file" id="doc_surat_pengantar" name="doc_surat_pengantar" accept=".pdf" required class="hidden" onchange="displayFileName(this)">
+                        <div id="suratDropzone" class="border-2 border-dashed border-slate-300 hover:border-[#2F90E1] rounded-3xl p-8 text-center bg-slate-50/50 transition-all cursor-pointer relative" onclick="document.getElementById('doc_surat_pengantar').click()">
+                            <input type="file" id="doc_surat_pengantar" name="doc_surat_pengantar" accept=".pdf" class="hidden" onchange="displayFileName(this)">
                             <div class="w-14 h-14 bg-blue-50 text-[#014495] rounded-2xl flex items-center justify-center mx-auto text-2xl mb-3 shadow-sm">
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
@@ -291,6 +292,7 @@
                                 Mendukung format <b>.PDF</b> (Maksimal ukuran file: 5 MB)
                             </span>
                         </div>
+                        <p id="fileErrorMsg" class="hidden text-xs font-semibold text-rose-600 mt-2"><i class="fa-solid fa-circle-exclamation mr-1"></i><span></span></p>
                     </div>
                 </section>
 
@@ -360,10 +362,61 @@
 </div>
 
 <script>
+    function clearProgramTypeError() {
+        document.getElementById('programTypeError')?.classList.add('hidden');
+    }
+
+    function showFileError(message) {
+        const dropzone = document.getElementById('suratDropzone');
+        const errEl = document.getElementById('fileErrorMsg');
+        if (dropzone) {
+            dropzone.classList.remove('border-slate-300', 'bg-slate-50/50');
+            dropzone.classList.add('border-rose-400', 'bg-rose-50/40');
+        }
+        if (errEl) {
+            errEl.querySelector('span').textContent = message;
+            errEl.classList.remove('hidden');
+        }
+    }
+
+    function clearFileError() {
+        const dropzone = document.getElementById('suratDropzone');
+        const errEl = document.getElementById('fileErrorMsg');
+        if (dropzone) {
+            dropzone.classList.remove('border-rose-400', 'bg-rose-50/40');
+            dropzone.classList.add('border-slate-300', 'bg-slate-50/50');
+        }
+        if (errEl) {
+            errEl.classList.add('hidden');
+        }
+    }
+
+    function validateSuratFile(input) {
+        if (!input || !input.files || !input.files[0]) {
+            showFileError('Surat pengantar resmi wajib diunggah.');
+            return false;
+        }
+        const file = input.files[0];
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+            showFileError('Surat pengantar harus berformat PDF.');
+            return false;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showFileError('Ukuran berkas surat pengantar maksimal 5 MB.');
+            return false;
+        }
+        clearFileError();
+        return true;
+    }
+
     function displayFileName(input) {
         const label = document.getElementById('uploadLabel');
         if (input.files && input.files[0]) {
             label.innerHTML = `<span class="text-[#014495] font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> ${input.files[0].name}</span>`;
+            validateSuratFile(input);
+        } else {
+            label.textContent = 'Seret dan taruh file di sini, atau klik untuk memilih file';
         }
     }
     let participantCount = {{ old('participants') ? count(old('participants')) : 1 }};
@@ -456,9 +509,32 @@
         const formSection = document.getElementById('formSection');
         formSection.style.display = '';
         
+        // Validasi Jenis Program (wajib dipilih, khususnya saat memilih Mahasiswa)
+        const selectedStatus = document.querySelector('input[name="applicant_status"]:checked');
+        const selectedProgram = document.querySelector('input[name="program_type"]:checked');
+        if (selectedStatus && !selectedProgram) {
+            const programErr = document.getElementById('programTypeError');
+            programErr?.classList.remove('hidden');
+            document.getElementById('programTypeContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        clearProgramTypeError();
+
         // HTML5 Validation Check
         if (!form.reportValidity()) {
             return; // Don't proceed if form is invalid
+        }
+
+        // Validasi Panjang NIS / NIM (minimal 5 karakter setelah trim)
+        const nisInputs = document.querySelectorAll('input[name^="participants"][name$="[nis_nim]"]');
+        for (const nisInput of nisInputs) {
+            if (nisInput.value.trim().length < 5) {
+                nisInput.focus();
+                nisInput.setCustomValidity('NIS / NIM harus minimal 5 digit/karakter.');
+                nisInput.reportValidity();
+                return;
+            }
+            nisInput.setCustomValidity('');
         }
 
         // Validasi Panjang Nomor WhatsApp Ketua (10-15 digit)
@@ -500,6 +576,13 @@
             } else {
                 endDateInput.setCustomValidity('');
             }
+        }
+
+        // Validasi Unggah Surat Pengantar (wajib diisi, format PDF, maks 5 MB)
+        const fileInput = document.getElementById('doc_surat_pengantar');
+        if (!validateSuratFile(fileInput)) {
+            document.getElementById('suratDropzone')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
         }
 
         // Otomatis hilangkan notifikasi kesalahan input saat seluruh data sudah benar dan masuk ke tahap tinjau
@@ -626,7 +709,61 @@
         }
     }
 
-    document.getElementById('registrationForm')?.addEventListener('input', checkFormErrorsResolution);
-    document.getElementById('registrationForm')?.addEventListener('change', checkFormErrorsResolution);
+    const registrationFormEl = document.getElementById('registrationForm');
+
+    registrationFormEl?.addEventListener('input', function(e) {
+        if (e.target && typeof e.target.setCustomValidity === 'function') {
+            e.target.setCustomValidity('');
+        }
+        checkFormErrorsResolution();
+    });
+
+    registrationFormEl?.addEventListener('change', function(e) {
+        if (e.target && typeof e.target.setCustomValidity === 'function') {
+            e.target.setCustomValidity('');
+        }
+        checkFormErrorsResolution();
+    });
+
+    // Terapkan pesan validasi HTML5 berbahasa Indonesia untuk kolom kosong, panjang karakter, & pola
+    registrationFormEl?.addEventListener('invalid', function(e) {
+        const el = e.target;
+        if (!el || !el.name && el.type !== 'checkbox') return;
+
+        if (el.validity.valueMissing) {
+            if (el.name === 'applicant_status') {
+                el.setCustomValidity('Silakan pilih status pendidikan Anda (Siswa atau Mahasiswa).');
+            } else if (el.name?.endsWith('[full_name]')) {
+                el.setCustomValidity('Nama lengkap peserta wajib diisi.');
+            } else if (el.name?.endsWith('[nis_nim]')) {
+                el.setCustomValidity('NIS / NIM peserta wajib diisi.');
+            } else if (el.name === 'leader_phone') {
+                el.setCustomValidity('Nomor WhatsApp Ketua wajib diisi.');
+            } else if (el.name === 'teacher_name') {
+                el.setCustomValidity('Nama lengkap guru pembimbing wajib diisi.');
+            } else if (el.name === 'teacher_phone') {
+                el.setCustomValidity('Nomor WhatsApp guru pembimbing wajib diisi.');
+            } else if (el.name === 'institution_name') {
+                el.setCustomValidity('Asal sekolah atau kampus wajib diisi.');
+            } else if (el.name === 'major') {
+                el.setCustomValidity('Jurusan atau program studi wajib diisi.');
+            } else if (el.name === 'start_date') {
+                el.setCustomValidity('Tanggal mulai pelaksanaan wajib diisi.');
+            } else if (el.name === 'end_date') {
+                el.setCustomValidity('Tanggal selesai pelaksanaan wajib diisi.');
+            } else if (el.type === 'checkbox') {
+                el.setCustomValidity('Silakan centang pernyataan kebenaran data terlebih dahulu.');
+            }
+            return;
+        }
+
+        if (el.name?.endsWith('[nis_nim]') && el.validity.tooShort) {
+            el.setCustomValidity('NIS / NIM harus minimal 5 digit/karakter.');
+        } else if (el.name === 'leader_phone' && (el.validity.tooShort || el.validity.patternMismatch)) {
+            el.setCustomValidity('Nomor WhatsApp Ketua harus terdiri dari 10 sampai 15 digit angka.');
+        } else if (el.name === 'teacher_phone' && (el.validity.tooShort || el.validity.patternMismatch)) {
+            el.setCustomValidity('Nomor WhatsApp Guru Pembimbing harus terdiri dari 10 sampai 15 digit angka.');
+        }
+    }, true);
 </script>
 @endsection
