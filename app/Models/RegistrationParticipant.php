@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeEncryptedString;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,6 +24,8 @@ class RegistrationParticipant extends Model
 
     protected $casts = [
         'is_leader' => 'boolean',
+        'phone' => SafeEncryptedString::class,
+        'email' => SafeEncryptedString::class,
     ];
 
     public function registration()

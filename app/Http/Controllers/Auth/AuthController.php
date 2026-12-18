@@ -28,7 +28,10 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (Auth::attempt([
+            'email_hash' => User::hashEmail($credentials['email']),
+            'password' => $credentials['password'],
+        ], $request->boolean('remember'))) {
             $request->session()->regenerate();
             $user = Auth::user();
 
@@ -56,9 +59,10 @@ class AuthController extends Controller
 
         // Fallback demo jika belum setup kredensial Google OAuth di .env
         $user = User::firstOrCreate(
-            ['email' => 'google_user@gmail.com'],
+            ['email_hash' => User::hashEmail('google_user@gmail.com')],
             [
                 'name' => 'Pengguna Google (Demo)',
+                'email' => 'google_user@gmail.com',
                 'google_id' => '1098237498127391',
                 'phone' => null,
                 'role' => 'pendaftar',
@@ -79,9 +83,9 @@ class AuthController extends Controller
         try {
             $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
 
-            // Cari user berdasarkan google_id atau email
+            // Cari user berdasarkan google_id atau email_hash
             $user = User::where('google_id', $googleUser->getId())
-                ->orWhere('email', $googleUser->getEmail())
+                ->orWhere('email_hash', User::hashEmail((string) $googleUser->getEmail()))
                 ->first();
 
             if ($user) {

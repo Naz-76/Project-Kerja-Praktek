@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\ApiKey;
 use App\Models\Department;
 use App\Models\Document;
+use App\Models\FieldSupervisor;
 use App\Models\Registration;
 use App\Models\RegistrationInstitution;
 use App\Models\RegistrationParticipant;
@@ -22,9 +24,10 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Admin Kepegawaian Diskominfo
         $admin = User::firstOrCreate(
-            ['email' => 'admin@garutkab.go.id'],
+            ['email_hash' => User::hashEmail('admin@garutkab.go.id')],
             [
                 'name' => 'Admin Kepegawaian Diskominfo',
+                'email' => 'admin@garutkab.go.id',
                 'phone' => '081234567890',
                 'password' => bcrypt('password123'),
                 'role' => 'admin',
@@ -32,11 +35,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Demo User Pendaftar
+        // 2. Demo User Pendaftar & Akun Demo Google OAuth (siap uji pengajuan baru)
         $pendaftarDemo = User::firstOrCreate(
-            ['email' => 'pendaftar@gmail.com'],
+            ['email_hash' => User::hashEmail('pendaftar@gmail.com')],
             [
                 'name' => 'Budi Santoso (Mahasiswa Demo)',
+                'email' => 'pendaftar@gmail.com',
                 'phone' => '089876543210',
                 'password' => bcrypt('password123'),
                 'role' => 'pendaftar',
@@ -44,7 +48,19 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Data Bidang Diskominfo Garut
+        User::firstOrCreate(
+            ['email_hash' => User::hashEmail('google_user@gmail.com')],
+            [
+                'name' => 'Pengguna Google (Demo)',
+                'email' => 'google_user@gmail.com',
+                'google_id' => '1098237498127391',
+                'phone' => null,
+                'role' => 'pendaftar',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // 3. Data Bidang Diskominfo Garut (Statistik sengaja diset 5 agar penuh 5/5 untuk uji skenario kuota penuh)
         $departmentsData = [
             [
                 'name' => 'Bidang Aplikasi Informatika (Aptika)',
@@ -59,7 +75,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Bidang Statistik & Persandian',
                 'description' => 'Pengelolaan data statistik sektoral, tata kelola data terpadu (Satu Data Garut), dan keamanan persandian.',
-                'quota' => 12,
+                'quota' => 5,
             ],
             [
                 'name' => 'Bidang Infrastruktur Telematika & E-Government',
@@ -91,6 +107,64 @@ class DatabaseSeeder extends Seeder
             $createdDepts[$deptData['name']] = $dept;
         }
 
+        // 3b. Data Pembimbing Lapangan per Bidang (untuk dropdown verifikasi & info publik)
+        $supervisorsData = [
+            [
+                'department' => 'Bidang Aplikasi Informatika (Aptika)',
+                'name' => 'Anry Sutrisno, S.Pd., M.Si',
+                'position' => 'Kepala Bidang Aplikasi & Informatika',
+                'phone' => '081221100001',
+            ],
+            [
+                'department' => 'Bidang Aplikasi Informatika (Aptika)',
+                'name' => 'Deden Ferry Martin, S.IP',
+                'position' => 'Sub Koordinator Pengelolaan Aplikasi Informatika',
+                'phone' => '081221100002',
+            ],
+            [
+                'department' => 'Bidang Aplikasi Informatika (Aptika)',
+                'name' => 'Rifki, S.Kom',
+                'position' => 'Programmer & Analis Sistem',
+                'phone' => '081221100003',
+            ],
+            [
+                'department' => 'Bidang Infrastruktur Telematika & E-Government',
+                'name' => 'Ahmad Hasyim, S.T., MT',
+                'position' => 'Kabid Persandian & Keamanan Informasi',
+                'phone' => '081221100004',
+            ],
+            [
+                'department' => 'Bidang Informasi & Komunikasi Publik (IKP)',
+                'name' => 'Herman, S.KOM',
+                'position' => 'Kepala Bidang Informasi Komunikasi Publik',
+                'phone' => '081221100005',
+            ],
+            [
+                'department' => 'Bidang Statistik & Persandian',
+                'name' => 'Efita Fitri Irianti, SP., M.EC.DEV',
+                'position' => 'Kabid Penyelenggaraan Statistik Sektoral',
+                'phone' => '081221100006',
+            ],
+        ];
+
+        $supervisorPhones = [];
+        foreach ($supervisorsData as $supData) {
+            $dept = $createdDepts[$supData['department']] ?? null;
+            if ($dept) {
+                FieldSupervisor::firstOrCreate(
+                    [
+                        'department_id' => $dept->id,
+                        'name' => $supData['name'],
+                    ],
+                    [
+                        'position' => $supData['position'],
+                        'phone' => $supData['phone'],
+                    ]
+                );
+            }
+            $supervisorPhones[$supData['name']] = $supData['phone'];
+        }
+
         // 4. Data Dummy Registrasi Komprehensif (Multi-Kelompok per Pembimbing Lapangan)
         $dummyRegistrations = [
             // ==========================================
@@ -112,6 +186,7 @@ class DatabaseSeeder extends Seeder
                 'supervisor_name' => 'Anry Sutrisno, S.Pd., M.Si',
                 'supervisor_position' => 'Kepala Bidang Aplikasi & Informatika',
                 'status' => 'approved',
+                'has_reply_letter' => false,
                 'acceptance_message' => 'Selamat, pengajuan PKL tim Anda disetujui pada Bidang Aptika. Silakan membawa surat fisik pengantar ke kantor Diskominfo Garut.',
                 'participants' => [
                     ['name' => 'Ahmad Fauzi', 'nim' => '2021001', 'is_leader' => true],
@@ -184,6 +259,7 @@ class DatabaseSeeder extends Seeder
                 'supervisor_name' => 'Deden Ferry Martin, S.IP',
                 'supervisor_position' => 'Sub Koordinator Pengelolaan Aplikasi Informatika',
                 'status' => 'approved',
+                'has_reply_letter' => false,
                 'acceptance_message' => 'Disetujui untuk analisis kebutuhan sistem dan perancangan UI/UX dashboard pelayanan publik.',
                 'participants' => [
                     ['name' => 'Cindy Claudia', 'nim' => '1202204112', 'is_leader' => true],
@@ -281,6 +357,7 @@ class DatabaseSeeder extends Seeder
                 'supervisor_name' => 'Herman, S.KOM',
                 'supervisor_position' => 'Kepala Bidang Informasi Komunikasi Publik',
                 'status' => 'approved',
+                'has_reply_letter' => false,
                 'acceptance_message' => 'Pengajuan Magang disetujui di Bidang IKP fokus liputan jurnalistik dan publikasi berita daerah.',
                 'participants' => [
                     ['name' => 'Siti Nurhaliza', 'nim' => '2105432', 'is_leader' => true],
@@ -350,6 +427,7 @@ class DatabaseSeeder extends Seeder
                 'supervisor_name' => 'Efita Fitri Irianti, SP., M.EC.DEV',
                 'supervisor_position' => 'Kabid Penyelenggaraan Statistik Sektoral',
                 'status' => 'approved',
+                'has_reply_letter' => false,
                 'acceptance_message' => 'Diterima di Bidang Statistik untuk riset integrasi metadata Satu Data Garut.',
                 'participants' => [
                     ['name' => 'Dewi Lestari', 'nim' => '1202204001', 'is_leader' => true],
@@ -399,6 +477,7 @@ class DatabaseSeeder extends Seeder
                 'supervisor_name' => 'Rifki, S.Kom',
                 'supervisor_position' => 'Programmer & Analis Sistem',
                 'status' => 'approved',
+                'has_reply_letter' => false,
                 'acceptance_message' => 'Diterima di tim programmer Diskominfo Garut untuk refactoring modul backend dan integrasi API RESTful.',
                 'participants' => [
                     ['name' => 'Randy Pangalila', 'nim' => '240601201991', 'is_leader' => true],
@@ -487,6 +566,25 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Bayu Pratama', 'nim' => '22231045', 'is_leader' => true],
                 ]
             ],
+            [
+                'user_name' => 'Nanda Permana',
+                'user_email' => 'nanda.itg@gmail.com',
+                'applicant_status' => 'Mahasiswa',
+                'program_type' => 'Magang',
+                'institution_name' => 'Institut Teknologi Garut (ITG)',
+                'major' => 'Sistem Informasi',
+                'level' => 'S1',
+                'teacher_name' => null,
+                'teacher_phone' => null,
+                'teacher_email' => null,
+                'preferred_dept' => 'Bidang Statistik & Persandian',
+                'assigned_dept' => null,
+                'status' => 'pending',
+                'participants' => [
+                    ['name' => 'Nanda Permana', 'nim' => '2106081', 'is_leader' => true],
+                    ['name' => 'Taufik Hidayat', 'nim' => '2106082', 'is_leader' => false],
+                ]
+            ],
 
             // ==========================================
             // PENGAJUAN DITOLAK
@@ -505,15 +603,37 @@ class DatabaseSeeder extends Seeder
                 'preferred_dept' => 'Bidang Aplikasi Informatika (Aptika)',
                 'assigned_dept' => null,
                 'status' => 'rejected',
+                'has_reply_letter' => true,
                 'rejection_reason' => 'Mohon maaf, kuota peserta magang untuk periode bulan ini pada Bidang Aptika sudah melebihi kapasitas alokasi.',
                 'participants' => [
                     ['name' => 'Gilang Ramadhan', 'nim' => '1806041', 'is_leader' => true],
                     ['name' => 'Maya Sandi', 'nim' => '1806042', 'is_leader' => false],
                 ]
             ],
+            [
+                'user_name' => 'Salsa Nabila',
+                'user_email' => 'salsa.smkn3@gmail.com',
+                'applicant_status' => 'Siswa',
+                'program_type' => 'PKL',
+                'institution_name' => 'SMKN 3 Garut',
+                'major' => 'Multimedia / Desain Grafis',
+                'level' => 'SMA/SMK',
+                'teacher_name' => 'Dian Purnama, S.Pd',
+                'teacher_phone' => '081322445566',
+                'teacher_email' => 'dian.p@smkn3garut.sch.id',
+                'preferred_dept' => 'Bidang Informasi & Komunikasi Publik (IKP)',
+                'assigned_dept' => null,
+                'status' => 'rejected',
+                'has_reply_letter' => false,
+                'rejection_reason' => 'Periode pelaksanaan PKL bertabrakan dengan jadwal agenda padat kegiatan daerah sehingga pembimbing belum tersedia.',
+                'participants' => [
+                    ['name' => 'Salsa Nabila', 'nim' => '22235001', 'is_leader' => true],
+                    ['name' => 'Rafi Akbar', 'nim' => '22235002', 'is_leader' => false],
+                ]
+            ],
 
             // ==========================================
-            // PENGAJUAN SELESAI (Magang Telah Berakhir)
+            // PENGAJUAN SELESAI (Magang & PKL Telah Berakhir)
             // ==========================================
             [
                 'user_name' => 'Kiki Faturrahman',
@@ -538,14 +658,39 @@ class DatabaseSeeder extends Seeder
                     ['name' => 'Kiki Faturrahman', 'nim' => '06214083', 'is_leader' => true],
                     ['name' => 'Rina Aprilia', 'nim' => '06214084', 'is_leader' => false],
                 ]
+            ],
+            [
+                'user_name' => 'Kevin Pratama',
+                'user_email' => 'kevin.smkn2@gmail.com',
+                'applicant_status' => 'Siswa',
+                'program_type' => 'PKL',
+                'institution_name' => 'SMKN 2 Garut',
+                'major' => 'Teknik Komputer & Jaringan (TKJ)',
+                'level' => 'SMA/SMK',
+                'teacher_name' => 'Yudi Pratama, S.T',
+                'teacher_phone' => '081399887766',
+                'teacher_email' => 'yudi.p@smkn2garut.sch.id',
+                'preferred_dept' => 'Bidang Infrastruktur Telematika & E-Government',
+                'assigned_dept' => 'Bidang Infrastruktur Telematika & E-Government',
+                'supervisor_name' => 'Ahmad Hasyim, S.T., MT',
+                'supervisor_position' => 'Kabid Persandian & Keamanan Informasi',
+                'status' => 'completed',
+                'acceptance_message' => 'PKL selesai dilaksanakan dengan baik di Bidang Infrastruktur Telematika.',
+                'start_date' => now()->subMonths(3),
+                'end_date' => now()->subDays(10),
+                'participants' => [
+                    ['name' => 'Kevin Pratama', 'nim' => '10218801', 'is_leader' => true],
+                    ['name' => 'Fauzan Hakim', 'nim' => '10218802', 'is_leader' => false],
+                ]
             ]
         ];
 
         foreach ($dummyRegistrations as $regData) {
             $user = User::firstOrCreate(
-                ['email' => $regData['user_email']],
+                ['email_hash' => User::hashEmail($regData['user_email'])],
                 [
                     'name' => $regData['user_name'],
+                    'email' => $regData['user_email'],
                     'phone' => '08' . rand(100000000, 999999999),
                     'password' => bcrypt('password123'),
                     'role' => 'pendaftar',
@@ -553,8 +698,14 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
+            // Hindari duplikasi pengajuan jika seeder dijalankan berulang
+            if (Registration::where('user_id', $user->id)->exists()) {
+                continue;
+            }
+
             $prefDept = $createdDepts[$regData['preferred_dept']] ?? null;
             $assDept = isset($regData['assigned_dept']) ? ($createdDepts[$regData['assigned_dept']] ?? null) : null;
+            $supervisorName = $regData['supervisor_name'] ?? null;
 
             $reg = Registration::create([
                 'user_id' => $user->id,
@@ -568,11 +719,12 @@ class DatabaseSeeder extends Seeder
                 'status' => $regData['status'],
                 'rejection_reason' => $regData['rejection_reason'] ?? null,
                 'acceptance_message' => $regData['acceptance_message'] ?? null,
-                'supervisor_name' => $regData['supervisor_name'] ?? null,
+                'supervisor_name' => $supervisorName,
                 'supervisor_position' => $regData['supervisor_position'] ?? null,
+                'supervisor_phone' => $supervisorName ? ($supervisorPhones[$supervisorName] ?? null) : null,
                 'verified_by' => $regData['status'] !== 'pending' ? $admin->id : null,
                 'verified_at' => $regData['status'] !== 'pending' ? now() : null,
-                'placed_at' => $regData['status'] === 'approved' ? now() : null,
+                'placed_at' => in_array($regData['status'], ['approved', 'completed'], true) ? now() : null,
                 'submitted_at' => now()->subDays(2),
             ]);
 
@@ -613,18 +765,42 @@ class DatabaseSeeder extends Seeder
                 'uploaded_at' => now(),
             ]);
 
-            // Reply Letter for Approved
-            if ($regData['status'] === 'approved') {
+            // Reply Letter (sebagian approved belum punya surat balasan untuk uji filter & upload susulan)
+            $hasReplyLetter = $regData['has_reply_letter'] ?? true;
+            if (in_array($regData['status'], ['approved', 'completed'], true) && $hasReplyLetter) {
                 ReplyLetter::create([
                     'registration_id' => $reg->id,
                     'file_path' => 'reply_letters/demo_surat_balasan.pdf',
                     'uploaded_by' => $admin->id,
                     'uploaded_at' => now(),
                 ]);
+            } elseif ($regData['status'] === 'rejected' && $hasReplyLetter) {
+                ReplyLetter::create([
+                    'registration_id' => $reg->id,
+                    'file_path' => 'reply_letters/demo_surat_penolakan.pdf',
+                    'uploaded_by' => $admin->id,
+                    'uploaded_at' => now(),
+                ]);
             }
         }
 
-        // 5. Auto sync quota statistics strictly matching approved DB registrations
+        // 5. Data Dummy API Keys untuk uji Integrasi REST API
+        ApiKey::firstOrCreate(
+            ['key' => 'porma_demo_portal_diskominfo_garut_active_2026'],
+            [
+                'name' => 'Portal Resmi Diskominfo Garut',
+                'is_active' => true,
+            ]
+        );
+        ApiKey::firstOrCreate(
+            ['key' => 'porma_demo_portal_diskominfo_garut_revoked_2026'],
+            [
+                'name' => 'Integrasi Aplikasi Lama (Nonaktif)',
+                'is_active' => false,
+            ]
+        );
+
+        // 6. Auto sync quota statistics strictly matching approved DB registrations
         QuotaService::syncDepartmentQuotas();
     }
 }

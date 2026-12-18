@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeEncryptedString;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,6 +36,7 @@ class Registration extends Model
         'verified_at' => 'datetime',
         'placed_at' => 'datetime',
         'submitted_at' => 'datetime',
+        'supervisor_phone' => SafeEncryptedString::class,
     ];
 
     public function user()

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeEncryptedString;
 use Illuminate\Database\Eloquent\Model;
 
 class FieldSupervisor extends Model
@@ -11,6 +12,10 @@ class FieldSupervisor extends Model
         'name',
         'position',
         'phone',
+    ];
+
+    protected $casts = [
+        'phone' => SafeEncryptedString::class,
     ];
 
     public function department()

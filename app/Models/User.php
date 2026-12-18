@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Casts\SafeEncryptedString;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -21,6 +22,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'email_hash',
         'phone',
         'google_id',
         'avatar',
@@ -42,6 +44,7 @@ class User extends Authenticatable
     }
 
     protected $hidden = [
+        'email_hash',
         'password',
         'remember_token',
     ];
@@ -49,9 +52,36 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'email' => SafeEncryptedString::class,
+            'phone' => SafeEncryptedString::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if (is_string($user->email) && $user->email !== '') {
+                $user->email_hash = static::hashEmail($user->email);
+            }
+        });
+    }
+
+    /**
+     * Hasilkan hash deterministik (HMAC-SHA256) untuk pencarian email terenkripsi.
+     */
+    public static function hashEmail(string $email): string
+    {
+        $key = (string) config('app.key');
+        if (str_starts_with($key, 'base64:')) {
+            $decoded = base64_decode(substr($key, 7), true);
+            if ($decoded !== false) {
+                $key = $decoded;
+            }
+        }
+
+        return hash_hmac('sha256', mb_strtolower(trim($email)), $key);
     }
 
     public function isAdmin(): bool
