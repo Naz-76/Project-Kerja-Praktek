@@ -25,8 +25,13 @@ class VerificationController extends Controller
     {
         $status = $request->query('status', 'pending');
         $search = $request->query('search');
+        $replyLetterFilter = $request->query('reply_letter', 'all');
 
-        $query = Registration::with(['user', 'preferredDepartment', 'department', 'leader', 'institution']);
+        if (!in_array($replyLetterFilter, ['all', 'missing', 'sent'], true)) {
+            $replyLetterFilter = 'all';
+        }
+
+        $query = Registration::with(['user', 'preferredDepartment', 'department', 'leader', 'institution', 'replyLetter']);
 
         if ($status !== 'all') {
             $query->where('status', $status);
@@ -43,6 +48,20 @@ class VerificationController extends Controller
             });
         }
 
+        $approvedWithoutReplyCount = 0;
+        $approvedWithReplyCount = 0;
+
+        if ($status === 'approved') {
+            $approvedWithoutReplyCount = (clone $query)->whereDoesntHave('replyLetter')->count();
+            $approvedWithReplyCount = (clone $query)->whereHas('replyLetter')->count();
+
+            if ($replyLetterFilter === 'missing') {
+                $query->whereDoesntHave('replyLetter');
+            } elseif ($replyLetterFilter === 'sent') {
+                $query->whereHas('replyLetter');
+            }
+        }
+
         if ($status === 'pending') {
             $query->orderBy('created_at', 'asc');
         } else {
@@ -52,7 +71,15 @@ class VerificationController extends Controller
         $registrations = $query->paginate(10)->withQueryString();
         $departments = Department::with('slotQuotas')->get();
 
-        return view('admin.verification.index', compact('registrations', 'departments', 'status', 'search'));
+        return view('admin.verification.index', compact(
+            'registrations',
+            'departments',
+            'status',
+            'search',
+            'replyLetterFilter',
+            'approvedWithoutReplyCount',
+            'approvedWithReplyCount'
+        ));
     }
 
     public function show($id)

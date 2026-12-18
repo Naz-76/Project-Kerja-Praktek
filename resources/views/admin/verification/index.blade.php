@@ -17,32 +17,66 @@
     </div>
 
     <!-- Filter Tab & Search -->
-    <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex flex-wrap gap-2 text-xs font-bold font-heading">
-            <a href="{{ route('admin.verification.index', ['status' => 'all']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'all' ? 'bg-[#014495] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Semua Status
-            </a>
-            <a href="{{ route('admin.verification.index', ['status' => 'pending']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'pending' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Menunggu Verifikasi
-            </a>
-            <a href="{{ route('admin.verification.index', ['status' => 'approved']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'approved' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Diterima
-            </a>
-            <a href="{{ route('admin.verification.index', ['status' => 'rejected']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'rejected' ? 'bg-[#8B0000] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Ditolak
-            </a>
-            <a href="{{ route('admin.verification.index', ['status' => 'completed']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'completed' ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Selesai
-            </a>
+    <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-md flex flex-col gap-4">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex flex-wrap gap-2 text-xs font-bold font-heading">
+                <a href="{{ route('admin.verification.index', ['status' => 'all']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'all' ? 'bg-[#014495] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Semua Status
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'pending']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'pending' ? 'bg-amber-500 text-slate-950 font-bold shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Menunggu Verifikasi
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'approved']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'approved' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Diterima
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'rejected']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'rejected' ? 'bg-[#8B0000] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Ditolak
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'completed']) }}" class="px-4 py-2.5 rounded-xl transition-all {{ $status == 'completed' ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Selesai
+                </a>
+            </div>
+
+            <form action="{{ route('admin.verification.index') }}" method="GET" class="w-full md:w-auto">
+                <input type="hidden" name="status" value="{{ $status }}">
+                @if($status === 'approved')
+                    <input type="hidden" name="reply_letter" value="{{ $replyLetterFilter }}">
+                @endif
+                <div class="relative">
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama / instansi..." class="w-full md:w-64 pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] focus:outline-none transition-all">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                </div>
+            </form>
         </div>
 
-        <form action="{{ route('admin.verification.index') }}" method="GET" class="w-full md:w-auto">
-            <input type="hidden" name="status" value="{{ $status }}">
-            <div class="relative">
-                <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama / instansi..." class="w-full md:w-64 pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-[#2F90E1] focus:border-[#014495] focus:outline-none transition-all">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+        @if($status === 'approved')
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-500 font-semibold mr-1">Filter Surat Balasan:</span>
+                <a href="{{ route('admin.verification.index', ['status' => 'approved', 'reply_letter' => 'all', 'search' => $search ?: null]) }}"
+                   class="px-3 py-1.5 rounded-lg font-semibold transition-all inline-flex items-center gap-1.5 {{ $replyLetterFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    Semua Diterima
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $replyLetterFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
+                        {{ $approvedWithoutReplyCount + $approvedWithReplyCount }}
+                    </span>
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'approved', 'reply_letter' => 'missing', 'search' => $search ?: null]) }}"
+                   class="px-3 py-1.5 rounded-lg font-semibold transition-all inline-flex items-center gap-1.5 {{ $replyLetterFilter === 'missing' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }}">
+                    <i class="fa-solid fa-envelope-open text-[10px]"></i>
+                    Belum Ada Surat Balasan
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $replyLetterFilter === 'missing' ? 'bg-slate-950/15 text-slate-950' : 'bg-amber-200/80 text-amber-900' }}">
+                        {{ $approvedWithoutReplyCount }}
+                    </span>
+                </a>
+                <a href="{{ route('admin.verification.index', ['status' => 'approved', 'reply_letter' => 'sent', 'search' => $search ?: null]) }}"
+                   class="px-3 py-1.5 rounded-lg font-semibold transition-all inline-flex items-center gap-1.5 {{ $replyLetterFilter === 'sent' ? 'bg-sky-600 text-white shadow-sm' : 'bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200' }}">
+                    <i class="fa-solid fa-file-circle-check text-[10px]"></i>
+                    Surat Balasan Terkirim
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $replyLetterFilter === 'sent' ? 'bg-white/20 text-white' : 'bg-sky-200/80 text-sky-900' }}">
+                        {{ $approvedWithReplyCount }}
+                    </span>
+                </a>
             </div>
-        </form>
+        @endif
     </div>
 
     <!-- Petunjuk Geser Tabel (Desktop & Tablet) -->
@@ -139,9 +173,22 @@
                                         <i class="fa-solid fa-clock"></i> Pending
                                     </span>
                                 @elseif($reg->status == 'approved')
-                                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1">
-                                        <i class="fa-solid fa-circle-check"></i> Diterima
-                                    </span>
+                                    <div class="flex flex-col items-start gap-1">
+                                        <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-circle-check"></i> Diterima
+                                        </span>
+                                        @if($status === 'approved')
+                                            @if($reg->replyLetter)
+                                                <span class="px-2.5 py-0.5 bg-sky-100 text-sky-800 font-semibold rounded-full text-[10px] inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-file-circle-check text-[9px]"></i> Surat Balasan Terkirim
+                                                </span>
+                                            @else
+                                                <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-semibold rounded-full text-[10px] inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-envelope-open text-[9px]"></i> Belum Ada Surat Balasan
+                                                </span>
+                                            @endif
+                                        @endif
+                                    </div>
                                 @elseif($reg->status == 'rejected')
                                     <span class="px-3 py-1 bg-rose-100 text-rose-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1">
                                         <i class="fa-solid fa-circle-xmark"></i> Ditolak
@@ -183,9 +230,22 @@
                                 <i class="fa-solid fa-clock text-[9px]"></i> Pending
                             </span>
                         @elseif($reg->status == 'approved')
-                            <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1 shrink-0">
-                                <i class="fa-solid fa-circle-check text-[9px]"></i> Diterima
-                            </span>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check text-[9px]"></i> Diterima
+                                </span>
+                                @if($status === 'approved')
+                                    @if($reg->replyLetter)
+                                        <span class="px-2 py-0.5 bg-sky-100 text-sky-800 font-semibold rounded-full text-[10px] inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-file-circle-check text-[9px]"></i> Surat Balasan Terkirim
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-semibold rounded-full text-[10px] inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-envelope-open text-[9px]"></i> Belum Ada Surat Balasan
+                                        </span>
+                                    @endif
+                                @endif
+                            </div>
                         @elseif($reg->status == 'rejected')
                             <span class="px-2.5 py-0.5 bg-rose-100 text-rose-800 font-bold rounded-full text-[10px] inline-flex items-center gap-1 shrink-0">
                                 <i class="fa-solid fa-circle-xmark text-[9px]"></i> Ditolak
